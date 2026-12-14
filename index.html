@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Master</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #10152f, #25205b);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    padding: 20px;
+}
+
+.container {
+    background: #1d2344;
+    width: 100%;
+    max-width: 550px;
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+h1 {
+    text-align: center;
+    color: #8c83ff;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    color: #c5c5ff;
+    font-weight: bold;
+}
+
+.progress {
+    height: 8px;
+    background: #353b62;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #8c83ff;
+    transition: width 0.3s;
+}
+
+#question {
+    font-size: 22px;
+    margin-bottom: 25px;
+    line-height: 1.4;
+}
+
+.answers {
+    display: grid;
+    gap: 12px;
+}
+
+.answer-btn {
+    padding: 15px;
+    background: #30375f;
+    color: white;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.answer-btn:hover:not(:disabled) {
+    background: #424b7d;
+    border-color: #8c83ff;
+}
+
+.answer-btn:disabled {
+    cursor: default;
+}
+
+.correct {
+    background: #167c50 !important;
+}
+
+.wrong {
+    background: #a73545 !important;
+}
+
+#feedback {
+    text-align: center;
+    margin-top: 18px;
+    min-height: 24px;
+    font-weight: bold;
+}
+
+#next-btn, #restart-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #8175ff;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#next-btn:hover, #restart-btn:hover {
+    background: #6559dc;
+}
+
+.hidden {
+    display: none;
+}
+
+#timer {
+    color: #ffcc66;
+}
+
+#result {
+    text-align: center;
+}
+
+#result h2 {
+    font-size: 30px;
+    color: #8c83ff;
+    margin: 20px 0;
+}
+
+#final-score {
+    font-size: 24px;
+    margin: 20px 0;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 22px;
+    }
+
+    #question {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="quiz-screen">
+
+        <h1>Quiz Master</h1>
+        <p class="subtitle">Test your knowledge!</p>
+
+        <div class="info">
+            <span id="question-count">Question 1/10</span>
+            <span>Score: <span id="score">0</span></span>
+            <span id="timer">15s</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <h2 id="question">Loading question...</h2>
+
+        <div class="answers" id="answers"></div>
+
+        <p id="feedback"></p>
+
+        <button id="next-btn" class="hidden">
+            Next Question →
+        </button>
+
+    </div>
+
+    <div id="result" class="hidden">
+
+        <h1>Quiz Complete!</h1>
+
+        <h2>Congratulations!</h2>
+
+        <p id="final-score"></p>
+
+        <p id="message"></p>
+
+        <button id="restart-btn">
+            Play Again
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        question: "What is the capital of France?",
+        answers: ["London", "Paris", "Berlin", "Madrid"],
+        correct: 1
+    },
+    {
+        question: "Which planet is known as the Red Planet?",
+        answers: ["Venus", "Jupiter", "Mars", "Saturn"],
+        correct: 2
+    },
+    {
+        question: "How many continents are there?",
+        answers: ["5", "6", "7", "8"],
+        correct: 2
+    },
+    {
+        question: "What is the largest ocean?",
+        answers: ["Atlantic", "Indian", "Arctic", "Pacific"],
+        correct: 3
+    },
+    {
+        question: "Who wrote Romeo and Juliet?",
+        answers: ["Charles Dickens", "William Shakespeare", "Mark Twain", "Homer"],
+        correct: 1
+    },
+    {
+        question: "What is the chemical symbol for gold?",
+        answers: ["Ag", "Fe", "Au", "Cu"],
+        correct: 2
+    },
+    {
+        question: "Which animal is the fastest on land?",
+        answers: ["Lion", "Horse", "Cheetah", "Leopard"],
+        correct: 2
+    },
+    {
+        question: "How many sides does a hexagon have?",
+        answers: ["5", "6", "7", "8"],
+        correct: 1
+    },
+    {
+        question: "Which country invented pizza?",
+        answers: ["France", "Greece", "Italy", "Spain"],
+        correct: 2
+    },
+    {
+        question: "What is the largest planet in our solar system?",
+        answers: ["Earth", "Jupiter", "Neptune", "Mars"],
+        correct: 1
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 15;
+let timerInterval;
+let answered = false;
+
+const questionElement = document.getElementById("question");
+const answersElement = document.getElementById("answers");
+const scoreElement = document.getElementById("score");
+const timerElement = document.getElementById("timer");
+const feedbackElement = document.getElementById("feedback");
+const nextButton = document.getElementById("next-btn");
+
+function startQuiz() {
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("quiz-screen")
+        .classList.remove("hidden");
+
+    document.getElementById("result")
+        .classList.add("hidden");
+
+    scoreElement.textContent = score;
+
+    showQuestion();
+}
+
+function showQuestion() {
+
+    clearInterval(timerInterval);
+
+    answered = false;
+    timeLeft = 15;
+
+    const q = questions[currentQuestion];
+
+    questionElement.textContent = q.question;
+
+    document.getElementById("question-count").textContent =
+        `Question ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("progress-bar").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    feedbackElement.textContent = "";
+    nextButton.classList.add("hidden");
+
+    answersElement.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.textContent = answer;
+        button.className = "answer-btn";
+
+        button.addEventListener("click", () => {
+            selectAnswer(index, button);
+        });
+
+        answersElement.appendChild(button);
+
+    });
+
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+
+    timerElement.textContent = timeLeft + "s";
+
+    if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        if (!answered) {
+            timeUp();
+        }
+        return;
+    }
+
+    timeLeft--;
+}
+
+function selectAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+    clearInterval(timerInterval);
+
+    const correctAnswer = questions[currentQuestion].correct;
+    const buttons = answersElement.children;
+
+    if (index === correctAnswer) {
+
+        score++;
+        scoreElement.textContent = score;
+
+        button.classList.add("correct");
+        feedbackElement.textContent = "✓ Correct answer!";
+
+    } else {
+
+        button.classList.add("wrong");
+        buttons[correctAnswer].classList.add("correct");
+
+        feedbackElement.textContent = "✗ Incorrect answer!";
+
+    }
+
+    disableAnswers();
+    nextButton.classList.remove("hidden");
+}
+
+function timeUp() {
+
+    answered = true;
+
+    const correctAnswer = questions[currentQuestion].correct;
+    const buttons = answersElement.children;
+
+    buttons[correctAnswer].classList.add("correct");
+
+    feedbackElement.textContent = "⏰ Time is up!";
+
+    disableAnswers();
+    nextButton.classList.remove("hidden");
+}
+
+function disableAnswers() {
+
+    Array.from(answersElement.children).forEach(button => {
+        button.disabled = true;
+    });
+
+}
+
+nextButton.addEventListener("click", () => {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+
+});
+
+function showResult() {
+
+    clearInterval(timerInterval);
+
+    document.getElementById("quiz-screen")
+        .classList.add("hidden");
+
+    document.getElementById("result")
+        .classList.remove("hidden");
+
+    document.getElementById("progress-bar").style.width = "100%";
+
+    document.getElementById("final-score").textContent =
+        `Your score: ${score} / ${questions.length}`;
+
+    let message;
+
+    if (score === 10) {
+        message = "Perfect score! You are a genius! 🏆";
+    } else if (score >= 7) {
+        message = "Excellent work! 🌟";
+    } else if (score >= 5) {
+        message = "Good job! Keep practicing! 👏";
+    } else {
+        message = "Keep learning and try again! 💪";
+    }
+
+    document.getElementById("message").textContent = message;
+
+}
+
+document.getElementById("restart-btn")
+    .addEventListener("click", startQuiz);
+
+startQuiz();
+
+</script>
+
+</body>
+</html>
